@@ -2,5 +2,10 @@
   "name": "zeyad",
   "easySolved": 0,
   "mediumSolved": 0,
-  "hardSolved": 0
+  "hardSolved": 0,
+  "wordsSolved": {
+    "easy": [],
+    "medium": [],
+    "hard": []
+  }
 }
