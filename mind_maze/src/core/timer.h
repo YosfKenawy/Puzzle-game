@@ -3,18 +3,20 @@
 #include <chrono>
 #include <string>
 
+using namespace std;
+
 class Timer {
- public:
-  Timer();
+public:
+	Timer();
 
-  void Start();
-  void Stop();
-  void set_seconds(int seconds);
-  int seconds() const;
-  std::string Format() const;
+	void start();
+	void stop();
+	void setSeconds(int seconds);
+	int seconds() const;
+	string format() const;
 
- private:
-  int seconds_;
-  bool running_;
-  std::chrono::steady_clock::time_point started_at_;
+private:
+	int seconds_;
+	bool running_;
+	chrono::steady_clock::time_point started_at_;
 };

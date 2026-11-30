@@ -6,62 +6,65 @@
 
 #include "core/json_helpers.h"
 
-SaveManager::SaveManager(const std::string& save_dir, const GameList& games)
-    : save_dir_(save_dir), games_(games) {}
+using namespace std;
+namespace fs = filesystem;
 
-std::string SaveManager::PathFor(const std::string& name) const {
-  return save_dir_ + "/" + name + ".json";
+SaveManager::SaveManager(const string& save_dir, const GameList& games)
+	: save_dir_(save_dir), games_(games) {}
+
+string SaveManager::pathFor(const string& name) const {
+	return save_dir_ + "/" + name + ".json";
 }
 
-bool SaveManager::Exists(const std::string& name) const {
-  return std::filesystem::exists(PathFor(name));
+bool SaveManager::exists(const string& name) const {
+	return fs::exists(pathFor(name));
 }
 
-Player SaveManager::Load(const std::string& name) const {
-  Player player(name);
-  if (!Exists(name)) return player;
+Player SaveManager::load(const string& name) const {
+	Player player(name);
+	if (!exists(name)) return player;
 
-  std::ifstream file(PathFor(name));
-  std::stringstream buffer;
-  buffer << file.rdbuf();
-  const Json text = buffer.str();
+	ifstream file(pathFor(name));
+	stringstream buffer;
+	buffer << file.rdbuf();
+	const Json text = buffer.str();
 
-  const Json games_json = JsonGetObject(text, "games");
-  for (const auto& game : games_) {
-    const Json game_json = JsonGetObject(games_json, game->key());
-    for (Difficulty difficulty : kAllDifficulties) {
-      const Json slot_json = JsonGetObject(game_json, DifficultyKey(difficulty));
-      if (!slot_json.empty()) {
-        player.SetSlot(game->key(), difficulty,
-                       game->LoadLevel(slot_json, difficulty));
-      }
-    }
-  }
-  return player;
+	const Json games_json = jsonGetObject(text, "games");
+	for (const auto& game : games_) {
+		const Json game_json = jsonGetObject(games_json, game->key());
+		for (Difficulty difficulty : allDifficulties) {
+			const Json slot_json = jsonGetObject(game_json, difficultyKey(difficulty));
+			if (!slot_json.empty()) {
+				player.setSlot(game->key(), difficulty,
+					game->loadLevel(slot_json, difficulty));
+			}
+		}
+	}
+	return player;
 }
 
-void SaveManager::Save(const Player& player) const {
-  std::string text = "{\n  \"name\": \"" + player.name() + "\",\n";
-  text += "  \"games\": {\n";
-  for (std::size_t g = 0; g < games_.size(); ++g) {
-    const std::string& key = games_[g]->key();
-    text += "    \"" + key + "\": {\n";
-    for (std::size_t d = 0; d < 3; ++d) {
-      Difficulty difficulty = kAllDifficulties[d];
-      const Level* level = player.Slot(key, difficulty);
-      text += "      \"" + DifficultyKey(difficulty) + "\": ";
-      text += (level == nullptr) ? "null" : level->ToJson();
-      text += (d < 2) ? ",\n" : "\n";
-    }
-    text += (g + 1 < games_.size()) ? "    },\n" : "    }\n";
-  }
-  text += "  }\n}\n";
+void SaveManager::save(const Player& player) const {
+	string text = "{\n  \"name\": \"" + player.name() + "\",\n";
+	text += "  \"games\": {\n";
+	for (size_t g = 0; g < games_.size(); ++g) {
+		const string& key = games_[g]->key();
+		text += "    \"" + key + "\": {\n";
+		for (size_t d = 0; d < 3; ++d) {
+			Difficulty difficulty = allDifficulties[d];
+			const Level* level = player.slot(key, difficulty);
+			text += "      \"" + difficultyKey(difficulty) + "\": ";
+			text += (level == nullptr) ? "null" : level->toJson();
+			text += (d < 2) ? ",\n" : "\n";
+		}
+		text += (g + 1 < games_.size()) ? "    },\n" : "    }\n";
+	}
+	text += "  }\n}\n";
 
-  std::filesystem::create_directories(save_dir_);
-  const std::string path = PathFor(player.name());
-  {
-    std::ofstream file(path + ".tmp");
-    file << text;
-  }
-  std::filesystem::rename(path + ".tmp", path);
+	fs::create_directories(save_dir_);
+	const string path = pathFor(player.name());
+	{
+		ofstream file(path + ".tmp");
+		file << text;
+	}
+	fs::rename(path + ".tmp", path);
 }

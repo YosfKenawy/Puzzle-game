@@ -5,17 +5,19 @@
 #include "core/game.h"
 #include "core/player.h"
 
+using namespace std;
+
 class SaveManager {
- public:
-  SaveManager(const std::string& save_dir, const GameList& games);
+public:
+	SaveManager(const string& save_dir, const GameList& games);
 
-  bool Exists(const std::string& name) const;
-  Player Load(const std::string& name) const;
-  void Save(const Player& player) const;
+	bool exists(const string& name) const;
+	Player load(const string& name) const;
+	void save(const Player& player) const;
 
- private:
-  std::string PathFor(const std::string& name) const;
+private:
+	string pathFor(const string& name) const;
 
-  std::string save_dir_;
-  const GameList& games_;
+	string save_dir_;
+	const GameList& games_;
 };

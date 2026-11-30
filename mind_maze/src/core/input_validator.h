@@ -4,17 +4,19 @@
 
 #include "core/types.h"
 
+using namespace std;
+
 class InputValidator {
- public:
-  InputValidator() = delete;
+public:
+	InputValidator() = delete;
 
-  static bool IsValidName(const std::string& name);
+	static bool isValidName(const string& name);
 
-  static std::string ReadName();
+	static string readName();
 
-  static int ReadMenuChoice(int min, int max);
+	static int readMenuChoice(int min, int max);
 
-  static char ReadCommand();
+	static char readCommand();
 
-  static InputResult ReadLevelInput(std::string* text);
+	static InputResult readLevelInput(string* text);
 };

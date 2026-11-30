@@ -10,125 +10,127 @@
 
 #include "core/json_helpers.h"
 
+using namespace std;
+
 namespace {
 
-std::string ToLower(std::string text) {
-  for (char& c : text) {
-    c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-  }
-  return text;
+string toLower(string text) {
+	for (char& c : text) {
+		c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
+	}
+	return text;
 }
 
-std::vector<std::string> LoadWords(const std::string& path) {
-  std::ifstream file(path);
-  std::vector<std::string> words;
-  std::string line;
-  while (std::getline(file, line)) {
-    if (!line.empty()) words.push_back(ToLower(line));
-  }
-  return words;
+vector<string> loadWords(const string& path) {
+	ifstream file(path);
+	vector<string> words;
+	string line;
+	while (getline(file, line)) {
+		if (!line.empty()) words.push_back(toLower(line));
+	}
+	return words;
 }
 
-const std::vector<std::string>& WordsForDifficulty(Difficulty difficulty) {
-  static const std::vector<std::string> kEasy =
-      LoadWords("data/words_easy.txt");
-  static const std::vector<std::string> kMedium =
-      LoadWords("data/words_medium.txt");
-  static const std::vector<std::string> kHard =
-      LoadWords("data/words_hard.txt");
-  switch (difficulty) {
-    case Difficulty::kEasy:
-      return kEasy;
-    case Difficulty::kMedium:
-      return kMedium;
-    case Difficulty::kHard:
-      return kHard;
-  }
-  return kEasy;
+const vector<string>& wordsForDifficulty(Difficulty difficulty) {
+	static const vector<string> Easy =
+		loadWords("data/words_easy.txt");
+	static const vector<string> Medium =
+		loadWords("data/words_medium.txt");
+	static const vector<string> Hard =
+		loadWords("data/words_hard.txt");
+	switch (difficulty) {
+		case Difficulty::Easy:
+			return Easy;
+		case Difficulty::Medium:
+			return Medium;
+		case Difficulty::Hard:
+			return Hard;
+	}
+	return Easy;
 }
 
-const std::vector<std::string>& FallbackWords() {
-  static const std::vector<std::string> kWords = {"apple", "plane", "house",
-                                                  "chair", "bread", "river"};
-  return kWords;
+const vector<string>& fallbackWords() {
+	static const vector<string> fallback = {"apple", "plane", "house",
+		"chair", "bread", "river"};
+	return fallback;
 }
 
 }
 
 WordScrambleLevel::WordScrambleLevel(Difficulty difficulty)
-    : Level(difficulty, kWordScrambleAttempts), solved_(false) {
-  PickNewWord();
+	: Level(difficulty, wordScrambleAttempts), solved_(false) {
+	pickNewWord();
 }
 
-bool WordScrambleLevel::Guess(const std::string& answer) {
-  if (ToLower(answer) == word_) {
-    solved_ = true;
-    return true;
-  }
-  if (attempts_left_ > 0) --attempts_left_;
-  return false;
+bool WordScrambleLevel::guess(const string& answer) {
+	if (toLower(answer) == word_) {
+		solved_ = true;
+		return true;
+	}
+	if (attempts_left_ > 0) --attempts_left_;
+	return false;
 }
 
-const std::string& WordScrambleLevel::word() const { return word_; }
+const string& WordScrambleLevel::word() const { return word_; }
 
-void WordScrambleLevel::UseHint() {
-  if (hints_left_ <= 0) return;
-  --hints_left_;
+void WordScrambleLevel::useHint() {
+	if (hints_left_ <= 0) return;
+	--hints_left_;
 }
 
-void WordScrambleLevel::Reset() {
-  RefillCounters();
-  solved_ = false;
-  PickNewWord();
+void WordScrambleLevel::reset() {
+	refillCounters();
+	solved_ = false;
+	pickNewWord();
 }
 
-void WordScrambleLevel::Display() const {
-  std::cout << "\nDifficulty - " << DifficultyName(difficulty_)
-            << "     time: " << timer_.Format() << "\n";
-  std::cout << "Hints left: " << hints_left_ << "/"
-            << HintsForDifficulty(difficulty_) << "\n";
-  std::cout << "Attempts: " << (max_attempts_ - attempts_left_) << "/"
-            << max_attempts_ << "\n";
-  std::cout << "Scrambled:";
-  for (char c : scrambled_) {
-    std::cout << " " << static_cast<char>(std::toupper(
-                            static_cast<unsigned char>(c)));
-  }
-  std::cout << "\n\nR=Reset H=Hint  I=Rules  S=Save & Quit\n";
+void WordScrambleLevel::display() const {
+	cout << "\nDifficulty - " << difficultyName(difficulty_)
+		<< "     time: " << timer_.format() << "\n";
+	cout << "Hints left: " << hints_left_ << "/"
+		<< hintsForDifficulty(difficulty_) << "\n";
+	cout << "Attempts: " << (max_attempts_ - attempts_left_) << "/"
+		<< max_attempts_ << "\n";
+	cout << "Scrambled:";
+	for (char c : scrambled_) {
+		cout << " " << static_cast<char>(toupper(
+			static_cast<unsigned char>(c)));
+	}
+	cout << "\n\nR=Reset H=Hint  I=Rules  S=Save & Quit\n";
 }
 
-bool WordScrambleLevel::IsSolved() const { return solved_; }
+bool WordScrambleLevel::isSolved() const { return solved_; }
 
-bool WordScrambleLevel::IsOutOfAttempts() const { return attempts_left_ <= 0; }
+bool WordScrambleLevel::isOutOfAttempts() const { return attempts_left_ <= 0; }
 
-Json WordScrambleLevel::ToJson() const {
-  return "{\"word\":\"" + word_ + "\",\"scrambled\":\"" + scrambled_ +
-         "\",\"hintsLeft\":" + std::to_string(hints_left_) +
-         ",\"attemptsLeft\":" + std::to_string(attempts_left_) +
-         ",\"seconds\":" + std::to_string(timer_.seconds()) + "}";
+Json WordScrambleLevel::toJson() const {
+	return "{\"word\":\"" + word_ + "\",\"scrambled\":\"" + scrambled_ +
+		"\",\"hintsLeft\":" + to_string(hints_left_) +
+		",\"attemptsLeft\":" + to_string(attempts_left_) +
+		",\"seconds\":" + to_string(timer_.seconds()) + "}";
 }
 
-void WordScrambleLevel::FromJson(const Json& json) {
-  word_ = JsonGetString(json, "word");
-  scrambled_ = JsonGetString(json, "scrambled");
-  hints_left_ = JsonGetInt(json, "hintsLeft");
-  attempts_left_ = JsonGetInt(json, "attemptsLeft");
-  timer_.set_seconds(JsonGetInt(json, "seconds"));
-  solved_ = false;
+void WordScrambleLevel::fromJson(const Json& json) {
+	word_ = jsonGetString(json, "word");
+	scrambled_ = jsonGetString(json, "scrambled");
+	hints_left_ = jsonGetInt(json, "hintsLeft");
+	attempts_left_ = jsonGetInt(json, "attemptsLeft");
+	timer_.setSeconds(jsonGetInt(json, "seconds"));
+	solved_ = false;
 }
 
-void WordScrambleLevel::PickNewWord() {
-  static std::mt19937 engine{std::random_device{}()};
+void WordScrambleLevel::pickNewWord() {
+	static mt19937 engine{random_device{}()};
 
-  const std::vector<std::string>& loaded = WordsForDifficulty(difficulty_);
-  const std::vector<std::string>& words =
-      loaded.empty() ? FallbackWords() : loaded;
+	const vector<string>& loaded = wordsForDifficulty(difficulty_);
+	const vector<string>& words =
+		loaded.empty() ? fallbackWords() : loaded;
 
-  word_ = words[engine() % words.size()];
-  scrambled_ = word_;
-  if (word_.size() > 1) {
-    do {
-      std::shuffle(scrambled_.begin(), scrambled_.end(), engine);
-    } while (scrambled_ == word_);
-  }
+	word_ = words[engine() % words.size()];
+	scrambled_ = word_;
+	if (word_.size() > 1) {
+		do {
+			shuffle(scrambled_.begin(), scrambled_.end(), engine);
+		} while (scrambled_ == word_);
+	}
 }

@@ -5,9 +5,11 @@
 #include "games/sudoku/sudoku.h"
 #include "games/word_scramble/word_scramble.h"
 
-GameList CreateAllGames() {
-  GameList games;
-  games.push_back(std::make_unique<WordScramble>());
-  games.push_back(std::make_unique<Sudoku>());
-  return games;
+using namespace std;
+
+GameList createAllGames() {
+	GameList games;
+	games.push_back(make_unique<WordScramble>());
+	games.push_back(make_unique<Sudoku>());
+	return games;
 }

@@ -1,7 +1,9 @@
 #include "app/app.h"
 
+using namespace std;
+
 int main() {
-  App app;
-  app.Run();
-  return 0;
+	App app;
+	app.run();
+	return 0;
 }

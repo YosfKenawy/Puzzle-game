@@ -4,18 +4,20 @@
 #include "core/game.h"
 #include "core/player.h"
 
+using namespace std;
+
 class GameMenu {
- public:
-  GameMenu(Game& game, HighScores& high_scores);
+public:
+	GameMenu(Game& game, HighScores& high_scores);
 
-  void Show(Player& player);
+	void show(Player& player);
 
- private:
-  void PlayDifficulty(Player& player, Difficulty difficulty);
-  void ShowHighScores() const;
-  int AskContinueOrNew() const;
-  Difficulty AskDifficulty() const;
+private:
+	void playDifficulty(Player& player, Difficulty difficulty);
+	void showHighScores() const;
+	int askContinueOrNew() const;
+	Difficulty askDifficulty() const;
 
-  Game& game_;
-  HighScores& high_scores_;
+	Game& game_;
+	HighScores& high_scores_;
 };

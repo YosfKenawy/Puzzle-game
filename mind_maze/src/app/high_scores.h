@@ -8,34 +8,36 @@
 #include "core/score_entry.h"
 #include "core/types.h"
 
+using namespace std;
+
 class HighScores {
- public:
-  HighScores(const std::string& file_path, const GameList& games);
+public:
+	HighScores(const string& file_path, const GameList& games);
 
-  void Load();
-  void Save() const;
+	void load();
+	void save() const;
 
-  void RecordSolve(const std::string& game_key, Difficulty difficulty,
-                   const std::string& name, int seconds);
+	void recordSolve(const string& game_key, Difficulty difficulty,
+		const string& name, int seconds);
 
-  std::vector<ScoreEntry> Top10(const std::string& game_key,
-                                Difficulty difficulty) const;
-  std::vector<ScoreEntry> Overall(const std::string& game_key) const;
+	vector<ScoreEntry> top10(const string& game_key,
+		Difficulty difficulty) const;
+	vector<ScoreEntry> overall(const string& game_key) const;
 
-  const ScoreEntry* Find(const std::string& game_key, Difficulty difficulty,
-                         const std::string& name) const;
+	const ScoreEntry* find(const string& game_key, Difficulty difficulty,
+		const string& name) const;
 
-  void Show(const Game& game, Difficulty difficulty) const;
-  void ShowOverall(const Game& game) const;
+	void show(const Game& game, Difficulty difficulty) const;
+	void showOverall(const Game& game) const;
 
-  static std::string FormatAverage(const ScoreEntry& entry);
+	static string formatAverage(const ScoreEntry& entry);
 
- private:
-  static std::string ListKey(const std::string& game_key, Difficulty difficulty);
-  void PrintTable(const std::string& title,
-                  const std::vector<ScoreEntry>& list) const;
+private:
+	static string listKey(const string& game_key, Difficulty difficulty);
+	void printTable(const string& title,
+		const vector<ScoreEntry>& list) const;
 
-  std::string file_path_;
-  std::vector<std::string> game_keys_;
-  std::map<std::string, std::vector<ScoreEntry>> entries_;
+	string file_path_;
+	vector<string> game_keys_;
+	map<string, vector<ScoreEntry>> entries_;
 };

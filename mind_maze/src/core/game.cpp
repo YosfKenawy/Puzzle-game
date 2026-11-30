@@ -4,23 +4,25 @@
 
 #include "core/input_validator.h"
 
-Game::Game(const std::string& key, const std::string& name)
-    : key_(key), name_(name) {}
+using namespace std;
 
-void Game::ShowRules() const {
-  std::cout << "\n=== " << name_ << " - RULES & SCORING ===\n";
-  std::cout << "How to play: " << HowToPlay() << "\n";
-  std::cout << "Attempts Allowed: " << Attempts() << "\n";
-  std::cout << "Hints per Difficulty: " << HintsForDifficulty(Difficulty::kEasy)
-            << " (easy) / " << HintsForDifficulty(Difficulty::kMedium)
-            << " (medium) / " << HintsForDifficulty(Difficulty::kHard)
-            << " (hard)\n";
-  std::cout << "Ranking: most Levels solved, then lowest average time.\n\n";
+Game::Game(const string& key, const string& name)
+	: key_(key), name_(name) {}
+
+void Game::showRules() const {
+	cout << "\n=== " << name_ << " - RULES & SCORING ===\n";
+	cout << "How to play: " << howToPlay() << "\n";
+	cout << "Attempts Allowed: " << attempts() << "\n";
+	cout << "Hints per Difficulty: " << hintsForDifficulty(Difficulty::Easy)
+		<< " (easy) / " << hintsForDifficulty(Difficulty::Medium)
+		<< " (medium) / " << hintsForDifficulty(Difficulty::Hard)
+		<< " (hard)\n";
+	cout << "Ranking: most Levels solved, then lowest average time.\n\n";
 }
 
-int Game::PlayAgainMenu() const {
-  std::cout << "\n1. Play again (same difficulty)\n"
-            << "2. Change difficulty\n"
-            << "3. Back to game menu\n";
-  return InputValidator::ReadMenuChoice(1, 3);
+int Game::playAgainMenu() const {
+	cout << "\n1. Play again (same difficulty)\n"
+		<< "2. Change difficulty\n"
+		<< "3. Back to game menu\n";
+	return InputValidator::readMenuChoice(1, 3);
 }

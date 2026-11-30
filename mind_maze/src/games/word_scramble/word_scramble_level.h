@@ -4,27 +4,29 @@
 
 #include "core/level.h"
 
-constexpr int kWordScrambleAttempts = 6;
+using namespace std;
+
+constexpr int wordScrambleAttempts = 6;
 
 class WordScrambleLevel : public Level {
- public:
-  explicit WordScrambleLevel(Difficulty difficulty);
+public:
+	explicit WordScrambleLevel(Difficulty difficulty);
 
-  bool Guess(const std::string& answer);
-  const std::string& word() const;
+	bool guess(const string& answer);
+	const string& word() const;
 
-  void UseHint() override;
-  void Reset() override;
-  void Display() const override;
-  bool IsSolved() const override;
-  bool IsOutOfAttempts() const override;
-  Json ToJson() const override;
-  void FromJson(const Json& json) override;
+	void useHint() override;
+	void reset() override;
+	void display() const override;
+	bool isSolved() const override;
+	bool isOutOfAttempts() const override;
+	Json toJson() const override;
+	void fromJson(const Json& json) override;
 
- private:
-  void PickNewWord();
+private:
+	void pickNewWord();
 
-  std::string word_;
-  std::string scrambled_;
-  bool solved_;
+	string word_;
+	string scrambled_;
+	bool solved_;
 };

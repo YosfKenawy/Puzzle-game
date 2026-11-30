@@ -4,13 +4,15 @@
 
 #include "core/game.h"
 
-class Sudoku : public Game {
- public:
-  Sudoku();
+using namespace std;
 
-  int Attempts() const override;
-  std::string HowToPlay() const override;
-  LevelPtr CreateLevel(Difficulty difficulty) const override;
-  LevelPtr LoadLevel(const Json& json, Difficulty difficulty) const override;
-  PlayResult Play(Difficulty difficulty, Player& player) override;
+class Sudoku : public Game {
+public:
+	Sudoku();
+
+	int attempts() const override;
+	string howToPlay() const override;
+	LevelPtr createLevel(Difficulty difficulty) const override;
+	LevelPtr loadLevel(const Json& json, Difficulty difficulty) const override;
+	PlayResult play(Difficulty difficulty, Player& player) override;
 };

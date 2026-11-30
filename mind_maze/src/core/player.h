@@ -7,24 +7,26 @@
 #include "core/level.h"
 #include "core/types.h"
 
+using namespace std;
+
 class Player {
- public:
-  Player();
-  explicit Player(const std::string& name);
+public:
+	Player();
+	explicit Player(const string& name);
 
-  const std::string& name() const;
+	const string& name() const;
 
-  Level* Slot(const std::string& game_key, Difficulty difficulty) const;
-  void SetSlot(const std::string& game_key, Difficulty difficulty,
-               LevelPtr level);
-  void ClearSlot(const std::string& game_key, Difficulty difficulty);
-  bool HasSavedLevel(const std::string& game_key) const;
+	Level* slot(const string& game_key, Difficulty difficulty) const;
+	void setSlot(const string& game_key, Difficulty difficulty,
+		LevelPtr level);
+	void clearSlot(const string& game_key, Difficulty difficulty);
+	bool hasSavedLevel(const string& game_key) const;
 
-  void AutoSave() const;
-  void set_auto_save(std::function<void()> auto_save);
+	void autoSave() const;
+	void setAutoSave(function<void()> auto_save);
 
- private:
-  std::string name_;
-  std::map<std::string, LevelPtr> slots_;
-  std::function<void()> auto_save_;
+private:
+	string name_;
+	map<string, LevelPtr> slots_;
+	function<void()> auto_save_;
 };

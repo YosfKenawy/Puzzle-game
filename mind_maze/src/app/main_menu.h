@@ -5,14 +5,16 @@
 #include "core/game.h"
 #include "core/player.h"
 
+using namespace std;
+
 class MainMenu {
- public:
-  explicit MainMenu(const GameList& games);
+public:
+	explicit MainMenu(const GameList& games);
 
-  int Show(const Player& player) const;
+	int show(const Player& player) const;
 
- private:
-  std::string StatusOf(const Game& game, const Player& player) const;
+private:
+	string statusOf(const Game& game, const Player& player) const;
 
-  const GameList& games_;
+	const GameList& games_;
 };

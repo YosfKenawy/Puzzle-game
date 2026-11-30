@@ -2,19 +2,21 @@
 
 #include <string>
 
+using namespace std;
+
 class ScoreEntry {
- public:
-  ScoreEntry(const std::string& name, int solved, int total_seconds);
+public:
+	ScoreEntry(const string& name, int solved, int total_seconds);
 
-  const std::string& name() const;
-  int solved() const;
-  int total_seconds() const;
+	const string& name() const;
+	int solved() const;
+	int total_seconds() const;
 
-  double AverageSeconds() const;
-  void AddSolve(int seconds);
+	double averageSeconds() const;
+	void addSolve(int seconds);
 
- private:
-  std::string name_;
-  int solved_;
-  int total_seconds_;
+private:
+	string name_;
+	int solved_;
+	int total_seconds_;
 };

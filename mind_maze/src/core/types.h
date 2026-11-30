@@ -2,65 +2,67 @@
 
 #include <string>
 
-enum class Difficulty { kEasy, kMedium, kHard };
+using namespace std;
 
-inline constexpr Difficulty kAllDifficulties[3] = {
-    Difficulty::kEasy, Difficulty::kMedium, Difficulty::kHard};
+enum class Difficulty { Easy, Medium, Hard };
+
+inline constexpr Difficulty allDifficulties[3] = {
+	Difficulty::Easy, Difficulty::Medium, Difficulty::Hard};
 
 enum class InputResult {
-  kText,
-  kInvalid,
-  kReset,
-  kHint,
-  kRules,
-  kSaveQuit,
+	Text,
+	Invalid,
+	Reset,
+	Hint,
+	Rules,
+	SaveQuit,
 };
 
 enum class LevelOutcome {
-  kSolved,
-  kFailed,
-  kSavedAndQuit,
+	Solved,
+	Failed,
+	SavedAndQuit,
 };
 
 struct PlayResult {
-  LevelOutcome outcome;
-  int seconds;
+	LevelOutcome outcome;
+	int seconds;
 };
 
-using Json = std::string;
+using Json = string;
 
-inline int HintsForDifficulty(Difficulty difficulty) {
-  switch (difficulty) {
-    case Difficulty::kEasy:
-      return 3;
-    case Difficulty::kMedium:
-      return 2;
-    case Difficulty::kHard:
-      return 1;
-  }
-  return 1;
+inline int hintsForDifficulty(Difficulty difficulty) {
+	switch (difficulty) {
+		case Difficulty::Easy:
+			return 3;
+		case Difficulty::Medium:
+			return 2;
+		case Difficulty::Hard:
+			return 1;
+	}
+	return 1;
 }
 
-inline std::string DifficultyKey(Difficulty difficulty) {
-  switch (difficulty) {
-    case Difficulty::kEasy:
-      return "easy";
-    case Difficulty::kMedium:
-      return "medium";
-    case Difficulty::kHard:
-      return "hard";
-  }
-  return "easy";
+inline string difficultyKey(Difficulty difficulty) {
+	switch (difficulty) {
+		case Difficulty::Easy:
+			return "easy";
+		case Difficulty::Medium:
+			return "medium";
+		case Difficulty::Hard:
+			return "hard";
+	}
+	return "easy";
 }
 
-inline std::string DifficultyName(Difficulty difficulty) {
-  switch (difficulty) {
-    case Difficulty::kEasy:
-      return "Easy";
-    case Difficulty::kMedium:
-      return "Medium";
-    case Difficulty::kHard:
-      return "Hard";
-  }
-  return "Easy";
+inline string difficultyName(Difficulty difficulty) {
+	switch (difficulty) {
+		case Difficulty::Easy:
+			return "Easy";
+		case Difficulty::Medium:
+			return "Medium";
+		case Difficulty::Hard:
+			return "Hard";
+	}
+	return "Easy";
 }

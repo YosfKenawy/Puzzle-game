@@ -7,86 +7,88 @@
 #include "core/player.h"
 #include "games/sudoku/sudoku_level.h"
 
+using namespace std;
+
 Sudoku::Sudoku() : Game("sudoku", "Sudoku") {}
 
-int Sudoku::Attempts() const { return kSudokuAttempts; }
+int Sudoku::attempts() const { return sudokuAttempts; }
 
-std::string Sudoku::HowToPlay() const {
-  return "fill every row, column and 3x3 box with 1-9. "
-         "Enter row col value (0 clears a cell).";
+string Sudoku::howToPlay() const {
+	return "fill every row, column and 3x3 box with 1-9. "
+		"Enter row col value (0 clears a cell).";
 }
 
-LevelPtr Sudoku::CreateLevel(Difficulty difficulty) const {
-  return std::make_unique<SudokuLevel>(difficulty);
+LevelPtr Sudoku::createLevel(Difficulty difficulty) const {
+	return make_unique<SudokuLevel>(difficulty);
 }
 
-LevelPtr Sudoku::LoadLevel(const Json& json, Difficulty difficulty) const {
-  auto level = std::make_unique<SudokuLevel>(difficulty);
-  level->FromJson(json);
-  return level;
+LevelPtr Sudoku::loadLevel(const Json& json, Difficulty difficulty) const {
+	auto level = make_unique<SudokuLevel>(difficulty);
+	level->fromJson(json);
+	return level;
 }
 
-PlayResult Sudoku::Play(Difficulty difficulty, Player& player) {
-  Level* level = player.Slot(key_, difficulty);
-  if (level == nullptr) {
-    player.SetSlot(key_, difficulty, CreateLevel(difficulty));
-    level = player.Slot(key_, difficulty);
-  }
-  auto* sudoku_level = dynamic_cast<SudokuLevel*>(level);
+PlayResult Sudoku::play(Difficulty difficulty, Player& player) {
+	Level* level = player.slot(key_, difficulty);
+	if (level == nullptr) {
+		player.setSlot(key_, difficulty, createLevel(difficulty));
+		level = player.slot(key_, difficulty);
+	}
+	auto* sudoku_level = dynamic_cast<SudokuLevel*>(level);
 
-  level->timer().Start();
-  player.AutoSave();
+	level->timer().start();
+	player.autoSave();
 
-  while (true) {
-    level->Display();
+	while (true) {
+		level->display();
 
-    std::string text;
-    InputResult input = InputValidator::ReadLevelInput(&text);
+		string text;
+		InputResult input = InputValidator::readLevelInput(&text);
 
-    if (input == InputResult::kInvalid) {
-      std::cout << "Invalid input, try again.\n";
-      continue;
-    }
+		if (input == InputResult::Invalid) {
+			cout << "Invalid input, try again.\n";
+			continue;
+		}
 
-    if (input == InputResult::kRules) {
-      ShowRules();
-      continue;
-    }
+		if (input == InputResult::Rules) {
+			showRules();
+			continue;
+		}
 
-    if (input == InputResult::kSaveQuit) {
-      level->timer().Stop();
-      player.AutoSave();
-      return {LevelOutcome::kSavedAndQuit, level->timer().seconds()};
-    }
+		if (input == InputResult::SaveQuit) {
+			level->timer().stop();
+			player.autoSave();
+			return {LevelOutcome::SavedAndQuit, level->timer().seconds()};
+		}
 
-    if (input == InputResult::kReset) {
-      level->Reset();
-    } else if (input == InputResult::kHint) {
-      if (level->hints_left() == 0) {
-        std::cout << "No hints left.\n";
-        continue;
-      }
-      level->UseHint();
-    } else {
-      sudoku_level->Place(text);
-    }
+		if (input == InputResult::Reset) {
+			level->reset();
+		} else if (input == InputResult::Hint) {
+			if (level->hints_left() == 0) {
+				cout << "No hints left.\n";
+				continue;
+			}
+			level->useHint();
+		} else {
+			sudoku_level->place(text);
+		}
 
-    if (level->IsSolved()) {
-      level->timer().Stop();
-      const int seconds = level->timer().seconds();
-      std::cout << "\nSolved! Time: " << level->timer().Format() << "\n";
-      player.ClearSlot(key_, difficulty);
-      return {LevelOutcome::kSolved, seconds};
-    }
+		if (level->isSolved()) {
+			level->timer().stop();
+			const int seconds = level->timer().seconds();
+			cout << "\nSolved! Time: " << level->timer().format() << "\n";
+			player.clearSlot(key_, difficulty);
+			return {LevelOutcome::Solved, seconds};
+		}
 
-    if (level->IsOutOfAttempts()) {
-      level->timer().Stop();
-      const int seconds = level->timer().seconds();
-      std::cout << "\nOut of attempts!\n";
-      player.ClearSlot(key_, difficulty);
-      return {LevelOutcome::kFailed, seconds};
-    }
+		if (level->isOutOfAttempts()) {
+			level->timer().stop();
+			const int seconds = level->timer().seconds();
+			cout << "\nOut of attempts!\n";
+			player.clearSlot(key_, difficulty);
+			return {LevelOutcome::Failed, seconds};
+		}
 
-    player.AutoSave();
-  }
+		player.autoSave();
+	}
 }

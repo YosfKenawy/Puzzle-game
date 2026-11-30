@@ -7,30 +7,32 @@
 #include "core/level.h"
 #include "core/types.h"
 
+using namespace std;
+
 class Player;
 
 class Game {
- public:
-  virtual ~Game() = default;
+public:
+	virtual ~Game() = default;
 
-  const std::string& key() const { return key_; }
-  const std::string& name() const { return name_; }
+	const string& key() const { return key_; }
+	const string& name() const { return name_; }
 
-  virtual int Attempts() const = 0;
-  virtual std::string HowToPlay() const = 0;
-  virtual LevelPtr CreateLevel(Difficulty difficulty) const = 0;
-  virtual LevelPtr LoadLevel(const Json& json, Difficulty difficulty) const = 0;
+	virtual int attempts() const = 0;
+	virtual string howToPlay() const = 0;
+	virtual LevelPtr createLevel(Difficulty difficulty) const = 0;
+	virtual LevelPtr loadLevel(const Json& json, Difficulty difficulty) const = 0;
 
-  virtual PlayResult Play(Difficulty difficulty, Player& player) = 0;
+	virtual PlayResult play(Difficulty difficulty, Player& player) = 0;
 
-  void ShowRules() const;
-  int PlayAgainMenu() const;
+	void showRules() const;
+	int playAgainMenu() const;
 
- protected:
-  Game(const std::string& key, const std::string& name);
+protected:
+	Game(const string& key, const string& name);
 
-  std::string key_;
-  std::string name_;
+	string key_;
+	string name_;
 };
 
-using GameList = std::vector<std::unique_ptr<Game>>;
+using GameList = vector<unique_ptr<Game>>;

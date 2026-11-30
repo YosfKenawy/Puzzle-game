@@ -2,4 +2,6 @@
 
 #include "core/game.h"
 
-GameList CreateAllGames();
+using namespace std;
+
+GameList createAllGames();

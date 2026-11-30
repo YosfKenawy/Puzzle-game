@@ -5,22 +5,24 @@
 #include "core/level.h"
 #include "games/sudoku/sudoku_board.h"
 
-constexpr int kSudokuAttempts = 6;
+using namespace std;
+
+constexpr int sudokuAttempts = 6;
 
 class SudokuLevel : public Level {
- public:
-  explicit SudokuLevel(Difficulty difficulty);
+public:
+	explicit SudokuLevel(Difficulty difficulty);
 
-  void Place(const std::string& text);
+	void place(const string& text);
 
-  void UseHint() override;
-  void Reset() override;
-  void Display() const override;
-  bool IsSolved() const override;
-  bool IsOutOfAttempts() const override;
-  Json ToJson() const override;
-  void FromJson(const Json& json) override;
+	void useHint() override;
+	void reset() override;
+	void display() const override;
+	bool isSolved() const override;
+	bool isOutOfAttempts() const override;
+	Json toJson() const override;
+	void fromJson(const Json& json) override;
 
- private:
-  SudokuBoard board_;
+private:
+	SudokuBoard board_;
 };
