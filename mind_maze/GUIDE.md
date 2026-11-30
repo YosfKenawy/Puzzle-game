@@ -1,4 +1,4 @@
-## Build and run (from the project root)
+## Build and run (from the mind_maze folder)
 ```
 g++ -std=c++17 -Wall -Wextra -Isrc src/main.cpp src/core/*.cpp src/app/*.cpp src/games/*/*.cpp -o mind_maze_app
 ./mind_maze_app

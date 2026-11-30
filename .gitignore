@@ -3,8 +3,6 @@ build/
 *.o
 *.exe
 mind_maze/mind_maze_app
-word-scramble-game/game
-standalone/sudoku/sudoku
 
 # Runtime data
 saves/
