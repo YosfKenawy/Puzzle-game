@@ -2,8 +2,10 @@
 
 #include <algorithm>
 #include <cctype>
+#include <fstream>
 #include <iostream>
 #include <random>
+#include <string>
 #include <vector>
 
 #include "core/json_helpers.h"
@@ -15,6 +17,40 @@ std::string ToLower(std::string text) {
     c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
   }
   return text;
+}
+
+std::vector<std::string> LoadWords(const std::string& path) {
+  std::ifstream file(path);
+  std::vector<std::string> words;
+  std::string line;
+  while (std::getline(file, line)) {
+    if (!line.empty()) words.push_back(ToLower(line));
+  }
+  return words;
+}
+
+const std::vector<std::string>& WordsForDifficulty(Difficulty difficulty) {
+  static const std::vector<std::string> kEasy =
+      LoadWords("data/words_easy.txt");
+  static const std::vector<std::string> kMedium =
+      LoadWords("data/words_medium.txt");
+  static const std::vector<std::string> kHard =
+      LoadWords("data/words_hard.txt");
+  switch (difficulty) {
+    case Difficulty::kEasy:
+      return kEasy;
+    case Difficulty::kMedium:
+      return kMedium;
+    case Difficulty::kHard:
+      return kHard;
+  }
+  return kEasy;
+}
+
+const std::vector<std::string>& FallbackWords() {
+  static const std::vector<std::string> kWords = {"apple", "plane", "house",
+                                                  "chair", "bread", "river"};
+  return kWords;
 }
 
 }
@@ -82,11 +118,17 @@ void WordScrambleLevel::FromJson(const Json& json) {
 }
 
 void WordScrambleLevel::PickNewWord() {
-  static const std::vector<std::string> kWords = {"apple", "plane", "house",
-                                                  "chair", "bread", "river"};
   static std::mt19937 engine{std::random_device{}()};
 
-  word_ = kWords[engine() % kWords.size()];
+  const std::vector<std::string>& loaded = WordsForDifficulty(difficulty_);
+  const std::vector<std::string>& words =
+      loaded.empty() ? FallbackWords() : loaded;
+
+  word_ = words[engine() % words.size()];
   scrambled_ = word_;
-  std::shuffle(scrambled_.begin(), scrambled_.end(), engine);
+  if (word_.size() > 1) {
+    do {
+      std::shuffle(scrambled_.begin(), scrambled_.end(), engine);
+    } while (scrambled_ == word_);
+  }
 }
