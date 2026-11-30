@@ -1,2 +1,0 @@
-- Word length: easy 3-5 letters, medium 6-7, hard 8+
-- Familiarity: easy is common everyday words, medium is less common but known, hard is rare or technical
