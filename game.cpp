@@ -89,9 +89,13 @@ bool saveWordToJson(Level level) {
   if(player.is_discarded() or not player.contains("wordsSolved")) return false;
 
   string d = difficultyToString(level.getDifficulty());
-  transform(d.begin(), d.end(), d.begin(), [](char c) {
-    return tolower(c);
-  });
+
+
+  d = char(tolower(d.front())) + d.substr(1);
+  
+  // transform(d.begin(), d.end(), d.begin(), [](char c) {
+  //   return tolower(c);
+  // });
 
   player["wordsSolved"][d].push_back(level.getWord());
   player[d + "Solved"] = player[d + "Solved"].get<int>() + 1;\
