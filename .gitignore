@@ -1,0 +1,16 @@
+# Build outputs
+build/
+*.o
+*.exe
+mind_maze/mind_maze_app
+word-scramble-game/game
+standalone/sudoku/sudoku
+
+# Runtime data
+saves/
+highscores.json
+*.tmp
+
+# Editor / OS
+.vscode/
+.DS_Store
