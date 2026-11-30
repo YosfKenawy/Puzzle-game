@@ -17,11 +17,8 @@ Each game shows `[In progress]` if the player has a saved Level in at least one 
 
 ```
 === MIND MAZE ===
-1. Wordle             [New]
-2. Word Scramble      [In progress]
-3. Sudoku             [New]
-4. Memory Cards       [New]
-5. Word Crossroads    [New]
+1. Word Scramble      [In progress]
+2. Sudoku             [New]
 0. Exit
 ```
 
@@ -173,10 +170,7 @@ One file per player: `saves/<name>.json`. Each game has 3 save slots, one per di
       },
       "hard": null
     },
-    "wordle": { "easy": null, "medium": null, "hard": null },
-    "sudoku": { "easy": null, "medium": null, "hard": null },
-    "memorycards": { "easy": null, "medium": null, "hard": null },
-    "crossroads": { "easy": null, "medium": null, "hard": null }
+    "sudoku": { "easy": null, "medium": null, "hard": null }
   }
 }
 ```

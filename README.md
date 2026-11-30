@@ -11,9 +11,6 @@ mind_maze/
   src/app/               App, menus, SaveManager, HighScores
   src/games/word_scramble/
   src/games/sudoku/
-  src/games/wordle/      (stub)
-  src/games/memory_cards/(stub)
-  src/games/crosswords/  (stub)
   data/                  Word Scramble word lists
 docs/                    Design document and class diagram
 ```
@@ -40,11 +37,9 @@ Run from inside `mind_maze/` because the app reads `data/`, `saves/` and
 
 ## Games
 
-- **Word Scramble** - playable. Loads `data/words_easy.txt`,
-  `data/words_medium.txt` and `data/words_hard.txt`.
-- **Sudoku** - playable. Generated puzzles, hints, save/resume and high scores.
-- **Wordle, Memory Cards, Crosswords** - folders exist, but they are still
-  stubs.
+- **Word Scramble** - loads `data/words_easy.txt`, `data/words_medium.txt` and
+  `data/words_hard.txt`.
+- **Sudoku** - generated puzzles, hints, save/resume and high scores.
 
 ## Controls inside a level
 
