@@ -10,33 +10,121 @@
 #include <filesystem>
 #include <format>
 #include <fstream>
+#include <random>
 using namespace std;
 namespace fs = filesystem;
 using json = nlohmann::ordered_json;
 
 enum class Difficulty { Easy, Medium, Hard };
 
-class level {
+string playerName;
+vector<string> unsolved_easy;
+vector<string> unsolved_medium;
+vector<string> unsolved_hard;
+
+
+class Level {
 private:
 	string word_;
 	string scrambled_word_;
 	bool solved_;
 	Difficulty difficulty_;
 public:
-	level(string word, string scrambled_word, Difficulty difficulty) {
+	Level(string word, string scrambled_word, Difficulty difficulty) {
 		word_ = word;
 		scrambled_word_ = scrambled_word;
 		difficulty_ = difficulty;
 		solved_ = false;
 	}
+
 	bool isSolved() const {return solved_;}
-	void markSolved() {solved_ = true;};
+	// void markSolved() {solved_ = true;};
 	Difficulty getDifficulty() const {return difficulty_;}
+	string getscrambled_word() const {return scrambled_word_;}
+	string getWord() const {return word_;}
+  
+  static string scramble_word(const string& word) {
+    string s = word;
+    static mt19937 rng(random_device{}());
+    do
+    {
+      shuffle(s.begin(), s.end(), rng);
+    } while (s == word);
+
+    return s;
+  }
+
+  bool guessWord(string guess) {
+    return guess == getWord();
+  }
+
 };
 
-vector<string> unsolved_easy;
-vector<string> unsolved_medium;
-vector<string> unsolved_hard;
+
+void getGuess(Level level);
+void showLevel (Level level);
+void showGameMenu();
+
+
+string difficultyToString(Difficulty d) {
+  switch (d) {
+  case Difficulty::Easy:
+    return "Easy";
+  case Difficulty::Medium:
+    return "Medium";
+  case Difficulty::Hard:
+    return "Hard";
+  }
+  return "Unknown";
+}
+
+
+bool saveWordToJson(Level level) {
+  const string path = "saves/" + playerName + ".json";
+
+  ifstream save(path);
+  if(not save.is_open()) return false;
+
+  json player = json::parse(save, nullptr, false);
+  if(player.is_discarded() or not player.contains("wordsSolved")) return false;
+
+  string d = difficultyToString(level.getDifficulty());
+  transform(d.begin(), d.end(), d.begin(), [](char c) {
+    return tolower(c);
+  });
+
+  player["wordsSolved"][d].push_back(level.getWord());
+  player[d + "Solved"] = player[d + "Solved"].get<int>() + 1;\
+
+  ofstream out(path);
+  if(not out.is_open()) return false;
+  out << player.dump(2);
+  return true;
+}
+
+
+string randomWord(const vector<string>& words) {
+  static mt19937 rng(random_device{}());
+  uniform_int_distribution<size_t> dist(0, words.size() - 1);
+  return words[dist(rng)];
+}
+
+// TODO: handle if unsolved arr is empty
+Level createLevel(Difficulty d) {
+  // choose random word from vectors unsolved based on d
+  string word;
+  if(d == Difficulty::Easy) {
+    word = randomWord(unsolved_easy);
+  } else if(d == Difficulty::Medium) {
+    word = randomWord(unsolved_medium);
+  } else if(d == Difficulty::Hard) {
+    word = randomWord(unsolved_hard);
+  } 
+  // scramble it and create a level
+  string scrambled_word = Level::scramble_word(word); 
+  return Level(word, scrambled_word, d);
+}
+
 
 bool loadUnsolvedWords(const string &player_name , vector<string> &easy_words, 
                         vector<string> &medium_words,
@@ -85,6 +173,45 @@ bool loadUnsolvedWords(const string &player_name , vector<string> &easy_words,
   return true;
 }
 
+int getValidChoice(int min = 1, int max = 6) {
+  int choice;
+  while (true) {
+    cout << "\nChoose (" << min << "-" << max << "): ";
+    if (cin >> choice && choice >= min && choice <= max) {
+      return choice;
+    }
+    cin.clear(); // reset error state
+    cin.ignore(numeric_limits<streamsize>::max(), '\n'); // discard bad input
+    cout << "Invalid input, try again.\n";
+  }
+}
+
+
+
+void showLevel (Level level) {
+  string scrambled = level.getscrambled_word();
+
+  cout << "\n\n -------- Level --------\n\n";
+
+  cout << "Difficulty - " << difficultyToString(level.getDifficulty()) << "\n\n";
+  
+  cout << "Hints left: " << "still / still" << "\n\n";
+  
+  
+  cout << "Scrambled : "; 
+  
+  for_each(scrambled.begin(), scrambled.end(), [](char c) {
+    cout << c << ' '; } 
+  );
+
+  cout << "\n\n";
+  
+  cout << "N = New Level" << '\t' << "H = Hint" << '\t' << "R = Rules" << '\t' << "B = Back\n";
+  
+  cout << "\nYour guess: " ; 
+
+  getGuess(level);
+}
 
 
 void showGameMenu() {
@@ -95,9 +222,67 @@ void showGameMenu() {
 3. Hard Level
 4. High Scores
 5. Rules
-6. Back )";
+6. Quit )";
 
   cout << menu;
+
+  int choice = getValidChoice();
+  switch (choice) {
+  case 1:
+    showLevel(createLevel(Difficulty::Easy));
+    break;
+  case 2:
+    showLevel(createLevel(Difficulty::Medium));
+    break;
+  case 3:
+    showLevel(createLevel(Difficulty::Hard));
+    break;
+  case 4:
+    // highscores
+    break;
+  case 5:
+    // Rules
+    break;
+  case 6:
+    // Quit
+    break;
+  }
+}
+
+void getGuess(Level level) {
+  string guess;
+  // TODO: enhance thise and make it one wrong msg print
+  if (not(cin >> guess)) {
+    // TODO: delay after wrong msg 
+    cout << "Wrong, try again\n";
+    cin.clear();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    showLevel(level);
+  } else if (guess == "N") {
+    showLevel(createLevel(level.getDifficulty()));
+  } else if (guess == "H") {
+    // TODO:
+    return;
+  } else if (guess == "R") {
+    // TODO:
+    return;
+  } else if (guess == "B") {
+    showGameMenu();
+  } else if (guess == level.getWord()) {
+    cout << "Correct!\n";
+    // level.markSolved();
+    saveWordToJson(level);
+    // TODO: still
+    // cout << "New Level ? \n";
+    // cout << "Y: yes \t N: no \t B: back";
+    return;
+  } else {
+    // TODO: delay after wrong msg 
+    cout << "Wrong, try again\n";
+    cin.clear();
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    showLevel(level);
+  }
 }
 
 bool saveExists(const string &name) {
@@ -108,7 +293,7 @@ string getValidName() {
   string name;
   while (true) {
     cout << "Enter name: ";
-    cin >> name;
+    cin >> name; 
     if (all_of(name.begin(), name.end(), ::isalnum))
       return name;
     cout << "Letters and numbers only.\n";
@@ -138,8 +323,10 @@ bool createSaveFile(const string &name) {
   return true;
 }
 
-void runGame() {
-  string name = getValidName();
+void runGame(string name = "") {
+  if(name == "") name = getValidName();
+  playerName = name;
+  // string name = getValidName();
   if (not saveExists(name))
   {
     if (createSaveFile(name))
@@ -149,12 +336,13 @@ void runGame() {
   }
   else
   {
-    cout << "Welcome back, " << name << '\n';
+    cout << "\nWelcome back, " << name;
   }
   loadUnsolvedWords(name, unsolved_easy, unsolved_medium, unsolved_hard);
   showGameMenu();
 }
 
-int main() {
+int main(int argc, char* argv[]) {
   runGame();
+  // runGame(argv[1]);
 }
